@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" fill="none">
+  <defs>
+    <linearGradient id="wall" x1="800" y1="0" x2="800" y2="900" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#30372D"/>
+      <stop offset=".45" stop-color="#1C221D"/>
+      <stop offset="1" stop-color="#111512"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="800" y1="0" x2="800" y2="520" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#C7F36B" stop-opacity=".15"/>
+      <stop offset="1" stop-color="#C7F36B" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="floor" x1="800" y1="615" x2="800" y2="900" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#242B24"/>
+      <stop offset="1" stop-color="#111512"/>
+    </linearGradient>
+    <pattern id="grain" width="110" height="110" patternUnits="userSpaceOnUse">
+      <circle cx="13" cy="19" r="1" fill="#D7E1D0" fill-opacity=".07"/>
+      <circle cx="79" cy="53" r="1" fill="#D7E1D0" fill-opacity=".05"/>
+      <circle cx="43" cy="94" r="1" fill="#D7E1D0" fill-opacity=".05"/>
+    </pattern>
+  </defs>
+  <path fill="url(#wall)" d="M0 0h1600v900H0z"/>
+  <path fill="url(#beam)" d="M568 0h464l276 590H292L568 0Z"/>
+  <g stroke="#9AA593" stroke-opacity=".12">
+    <path d="M0 115h1600M0 230h1600M0 345h1600M0 460h1600M0 575h1600"/>
+    <path d="M160 0v615m320-615v615m320-615v615m320-615v615m320-615v615m160-615v615"/>
+  </g>
+  <g fill="#090C0A" fill-opacity=".58">
+    <path d="M0 516h1600v384H0z" fill="url(#floor)"/>
+    <path d="M123 182h28v340h-28zm250-35h28v375h-28zm1078 0h28v375h-28zm-250 35h28v340h-28z"/>
+    <path d="M104 190h330v20H104zm0 135h330v20H104zm0 135h330v20H104zm1062-270h330v20h-330zm0 135h330v20h-330zm0 135h330v20h-330z"/>
+    <path d="M569 583h462v18H569zm-84-27h630v12H485z"/>
+    <rect x="607" y="535" width="31" height="70" rx="8"/>
+    <rect x="659" y="523" width="31" height="82" rx="8"/>
+    <rect x="910" y="523" width="31" height="82" rx="8"/>
+    <rect x="962" y="535" width="31" height="70" rx="8"/>
+    <path d="M630 547h340v18H630z"/>
+    <path d="M775 515h50v32h-50z"/>
+  </g>
+  <path fill="url(#grain)" d="M0 0h1600v900H0z"/>
+</svg>

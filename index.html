@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="manifest" href="manifest.webmanifest">
-  <meta name="theme-color" content="#0f172a">
+  <meta name="theme-color" content="#111512">
   <link rel="apple-touch-icon" href="icon-192.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="icon" type="image/png" href="icon-192.png">
@@ -12,11 +12,18 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header>💪 Gym Tracker by Narciso</header>
+  <header class="site-header">
+    <div class="brand-mark" aria-hidden="true">G</div>
+    <div class="brand-copy">
+      <strong>Gym Tracker</strong>
+      <span>by Narciso <i></i> TREINO COM INTENÇÃO</span>
+    </div>
+    <div class="header-status"><i></i> PRONTO PARA TREINAR</div>
+  </header>
   <nav aria-label="Separadores">
-    <button data-tab="treinar" class="on" aria-current="page">Treinar</button>
-    <button data-tab="plano">Plano</button>
-    <button data-tab="prog">Progresso</button>
+    <button data-tab="treinar" class="on" aria-current="page"><span>01</span> Treinar</button>
+    <button data-tab="plano"><span>02</span> Plano</button>
+    <button data-tab="prog"><span>03</span> Progresso</button>
   </nav>
   <main id="app"></main>
   <script src="app.js" defer></script>

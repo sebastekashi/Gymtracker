@@ -135,7 +135,18 @@ function renderTraining() {
   }
 
   const log = S.logs[key()] || {};
-  app.innerHTML = dayPicker() + workout.ex.map((exercise, exerciseIndex) => {
+  app.innerHTML = `
+    <section class="page-intro">
+      <div class="intro-copy">
+        <span class="eyebrow"><i></i> O TEU TREINO DE HOJE</span>
+        <h1>${esc(workout.name)}</h1>
+        <p>Um passo de cada vez. Regista o teu progresso.</p>
+      </div>
+      <div class="intro-stat"><strong>${workout.ex.length.toString().padStart(2, "0")}</strong><span>EXERCÍCIOS</span></div>
+    </section>
+    <div class="session-controls">${dayPicker()}</div>
+    <div class="section-label"><span>PLANO DE TREINO</span><i></i><small>${workout.ex.length} exercícios</small></div>
+  ` + workout.ex.map((exercise, exerciseIndex) => {
     const sets = log[exercise.n] || [];
     const previous = lastLog(exercise.n);
 
@@ -184,7 +195,17 @@ function updateSet(exerciseIndex, setIndex, field, rawValue) {
 }
 
 function renderPlan() {
-  app.innerHTML = S.plan.map((workout, workoutIndex) => `
+  app.innerHTML = `
+    <section class="page-intro">
+      <div class="intro-copy">
+        <span class="eyebrow"><i></i> ESTRUTURA DA SEMANA</span>
+        <h1>O teu plano</h1>
+        <p>Afina os treinos e prepara a tua próxima sessão.</p>
+      </div>
+      <div class="intro-stat"><strong>${S.plan.length.toString().padStart(2, "0")}</strong><span>TREINOS</span></div>
+    </section>
+    <div class="section-label"><span>ROTINA DE TREINO</span><i></i><small>${S.plan.length} sessões</small></div>
+  ` + S.plan.map((workout, workoutIndex) => `
     <div class="card">
       <div class="row">
         <label class="sr-only" for="workout-${workoutIndex}">Nome do treino</label>
@@ -223,8 +244,9 @@ function renderPlan() {
       </div>
     </div>`).join("") +
     `<button class="b" type="button" data-action="new-workout">+ Novo treino</button>
-    <div class="card" style="margin-top:12px">
+    <div class="card custom-card">
       <h3>Exercício personalizado</h3>
+      <p>Adiciona um exercício à tua biblioteca pessoal.</p>
       <div class="row">
         <label class="sr-only" for="custom-name">Nome do exercício</label>
         <input id="custom-name" placeholder="Nome">
@@ -245,18 +267,28 @@ function moveExercise(workoutIndex, exerciseIndex, offset) {
 
 function renderProgress() {
   const names = [...new Set(Object.values(S.logs).flatMap(log => Object.keys(log)))];
-  app.innerHTML = names.length ? `
+  app.innerHTML = `
+    <section class="page-intro">
+      <div class="intro-copy">
+        <span class="eyebrow"><i></i> CADA SESSÃO CONTA</span>
+        <h1>O teu progresso</h1>
+        <p>Vê a evolução da tua força ao longo do tempo.</p>
+      </div>
+      <div class="intro-stat"><strong>${names.length.toString().padStart(2, "0")}</strong><span>EXERCÍCIOS</span></div>
+    </section>
+    ${names.length ? `
+    <div class="section-label"><span>EVOLUÇÃO DE CARGA</span><i></i><small>${names.length} exercícios</small></div>
     <label for="progress-exercise">Exercício</label>
     <select id="progress-exercise" data-action="draw-progress">
       ${names.map(name => `<option>${esc(name)}</option>`).join("")}
     </select>
     <div id="progress-chart" aria-live="polite"></div>
-    <div class="row" style="margin-top:12px">
+    <div class="row data-actions">
       <button class="b g" type="button" data-action="export">Exportar JSON</button>
       <button class="b g" type="button" data-action="choose-import">Importar</button>
       <label class="sr-only" for="import-file">Ficheiro de dados</label>
       <input id="import-file" type="file" accept="application/json,.json" hidden>
-    </div>` : "<p>Ainda sem registos. Regista séries no separador Treinar.</p>";
+    </div>` : `<div class="card empty-state"><span aria-hidden="true">↗</span><h3>A tua evolução começa aqui</h3><p>Ainda sem registos. Regista séries no separador Treinar para acompanhares os teus resultados.</p></div>`}`;
   if (names.length) drawProgress();
 }
 
