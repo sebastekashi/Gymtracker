@@ -1,72 +1,24 @@
-<!DOCTYPE html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0f172a"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><title>Hipertrofia Tracker</title>
-<style>
-*{box-sizing:border-box}body{font-family:system-ui,sans-serif;margin:0;background:#0f172a;color:#e2e8f0}
-header{padding:14px 16px;background:#1e293b;font-weight:700;font-size:18px}
-nav{display:flex;background:#1e293b}nav button{flex:1;padding:12px;background:none;border:0;color:#94a3b8;font-size:15px;border-bottom:3px solid transparent}
-nav button.on{color:#fff;border-color:#22c55e}main{padding:14px;max-width:720px;margin:auto}
-.card{background:#1e293b;border-radius:12px;padding:12px;margin-bottom:12px}
-button.b{background:#22c55e;color:#06210f;border:0;border-radius:8px;padding:8px 12px;font-weight:600;cursor:pointer}
-button.r{background:#ef4444;color:#fff}button.g{background:#334155;color:#e2e8f0}
-input,select{background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:8px;padding:8px;font-size:15px}
-input[type=number]{width:80px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
-.sp{flex:1}small{color:#94a3b8}h3{margin:0 0 6px}.set{display:flex;gap:6px;align-items:center;margin:4px 0}
-.prev{color:#fbbf24;font-size:13px}
-</style></head><body>
-<header>💪 Gym Tracker by Narciso</header>
-<nav><button data-t="treinar" class="on">Treinar</button><button data-t="plano">Plano</button><button data-t="prog">Progresso</button></nav>
-<main id="app"></main>
-<script>
-const CAT={
-Peito:["Supino reto com barra","Supino inclinado com halteres","Supino máquina","Crucifixo com halteres","Crossover na polia","Flexões","Paralelas (peito)"],
-Costas:["Puxada na polia alta","Barra fixa","Remada com barra","Remada com halteres","Remada na polia baixa","Remada máquina","Levantamento terra","Pullover na polia"],
-Ombros:["Press militar com halteres","Press de ombros máquina","Elevações laterais","Elevações frontais","Crucifixo inverso","Face pull","Encolhimentos"],
-Bíceps:["Rosca direta com barra","Rosca alternada com halteres","Rosca martelo","Rosca scott","Rosca na polia"],
-Tríceps:["Extensão na polia (corda)","Tríceps francês","Mergulhos em banco","Paralelas (tríceps)","Press fechado"],
-Quadríceps:["Agachamento livre","Leg press","Extensão de pernas","Agachamento búlgaro","Hack squat","Passada"],
-Isquiotibiais:["Peso morto romeno","Curl de pernas deitado","Curl de pernas sentado","Good morning"],
-Glúteos:["Hip thrust","Abdução na máquina","Kickback na polia"],
-Gémeos:["Gémeos em pé","Gémeos sentado"],
-Abdominais:["Crunch na polia","Elevação de pernas","Prancha","Roda abdominal"]};
-const ALL=Object.entries(CAT).flatMap(([g,l])=>l.map(n=>({n,g})));
-const grp=n=>(ALL.find(e=>e.n===n)||{g:"Custom"}).g;
-let S=JSON.parse(localStorage.getItem("ht")||"null")||{plan:[{name:"Treino A – Push",ex:[{n:"Supino reto com barra",s:4,r:"8-10"},{n:"Elevações laterais",s:3,r:"12-15"},{n:"Extensão na polia (corda)",s:3,r:"10-12"}]},{name:"Treino B – Pull",ex:[{n:"Puxada na polia alta",s:4,r:"8-10"},{n:"Remada com barra",s:3,r:"8-10"},{n:"Rosca direta com barra",s:3,r:"10-12"}]},{name:"Treino C – Pernas",ex:[{n:"Agachamento livre",s:4,r:"6-8"},{n:"Peso morto romeno",s:3,r:"8-10"},{n:"Gémeos em pé",s:4,r:"12-15"}]}],logs:{},custom:[]};
-const save=()=>localStorage.setItem("ht",JSON.stringify(S));
-let tab="treinar",day=0,date=new Date().toISOString().slice(0,10);
-const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x==b));render()});
-const key=()=>date+"|"+day;
-function lastLog(n){const ds=Object.keys(S.logs).filter(k=>k.split("|")[0]<date).sort().reverse();for(const k of ds){const l=S.logs[k][n];if(l&&l.length)return l}return null}
-function render(){tab=="treinar"?treinar():tab=="plano"?plano():prog()}
-function dayPicker(){return `<div class="row"><select onchange="day=+this.value;render()">${S.plan.map((d,i)=>`<option value="${i}" ${i==day?"selected":""}>${esc(d.name)}</option>`).join("")}</select><input type="date" value="${date}" onchange="date=this.value;render()"></div>`}
-function treinar(){if(!S.plan[day])day=0;const d=S.plan[day];if(!d){$("#app").innerHTML="<p>Cria um treino no separador Plano.</p>";return}
-const L=S.logs[key()]||{};
-$("#app").innerHTML=dayPicker()+d.ex.map((e,i)=>{const sets=L[e.n]||[];const p=lastLog(e.n);
-return `<div class="card"><h3>${esc(e.n)}</h3><small>${grp(e.n)} · ${e.s} séries · ${esc(e.r)} reps</small>
-${p?`<div class="prev">Último: ${p.map(s=>s.reps+"×"+s.load+"kg").join(" · ")}</div>`:""}
-${sets.map((s,j)=>`<div class="set"><small>#${j+1}</small><input type="number" inputmode="numeric" placeholder="reps" value="${s.reps}" onchange="upd(${i},${j},'reps',this.value)"><small>reps</small><input type="number" step="0.5" inputmode="decimal" placeholder="kg" value="${s.load}" onchange="upd(${i},${j},'load',this.value)"><small>kg</small><button class="b r" onclick="delSet(${i},${j})">✕</button></div>`).join("")}
-<div class="row"><button class="b" onclick="addSet(${i})">+ Série</button></div></div>`}).join("")}
-function addSet(i){const n=S.plan[day].ex[i].n;const L=S.logs[key()]=S.logs[key()]||{};const a=L[n]=L[n]||[];const ref=a[a.length-1]||(lastLog(n)||[])[a.length]||{reps:"",load:""};a.push({reps:ref.reps,load:ref.load});save();render()}
-function upd(i,j,f,v){S.logs[key()][S.plan[day].ex[i].n][j][f]=v===""?"":+v;save()}
-function delSet(i,j){S.logs[key()][S.plan[day].ex[i].n].splice(j,1);save();render()}
-function plano(){
-$("#app").innerHTML=S.plan.map((d,di)=>`<div class="card"><div class="row"><input class="sp" value="${esc(d.name)}" onchange="S.plan[${di}].name=this.value;save()"><button class="b r" onclick="if(confirm('Apagar treino?')){S.plan.splice(${di},1);save();render()}">Apagar</button></div>
-${d.ex.map((e,ei)=>`<div class="row"><b class="sp">${esc(e.n)}</b><input type="number" value="${e.s}" onchange="S.plan[${di}].ex[${ei}].s=+this.value;save()" title="séries"><small>séries</small><input style="width:70px" value="${esc(e.r)}" onchange="S.plan[${di}].ex[${ei}].r=this.value;save()"><small>reps</small>
-<button class="b g" onclick="mv(${di},${ei},-1)">↑</button><button class="b g" onclick="mv(${di},${ei},1)">↓</button><button class="b r" onclick="S.plan[${di}].ex.splice(${ei},1);save();render()">✕</button></div>`).join("")}
-<div class="row"><select id="g${di}" onchange="fill(${di})"><option value="">Grupo…</option>${Object.keys(CAT).map(g=>`<option>${g}</option>`).join("")}<option>Custom</option></select><select id="e${di}" class="sp"></select><button class="b" onclick="addEx(${di})">Adicionar</button></div></div>`).join("")+
-`<button class="b" onclick="S.plan.push({name:'Novo treino',ex:[]});save();render()">+ Novo treino</button>
-<div class="card" style="margin-top:12px"><h3>Exercício personalizado</h3><div class="row"><input id="cn" placeholder="Nome"><button class="b" onclick="addCustom()">Criar</button></div></div>`}
-function fill(di){const g=$("#g"+di).value;const l=g=="Custom"?S.custom:(CAT[g]||[]);$("#e"+di).innerHTML=l.map(x=>`<option>${esc(x)}</option>`).join("")}
-function addEx(di){const v=$("#e"+di).value;if(v){S.plan[di].ex.push({n:v,s:3,r:"8-12"});save();render()}}
-function addCustom(){const v=$("#cn").value.trim();if(v){S.custom.push(v);save();alert("Criado! Escolhe o grupo 'Custom' para o adicionar.")}}
-function mv(di,i,d){const a=S.plan[di].ex,j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];save();render()}
-function prog(){const names=[...new Set(Object.values(S.logs).flatMap(o=>Object.keys(o)))];
-$("#app").innerHTML=names.length?`<select id="pn" onchange="drawP()">${names.map(n=>`<option>${esc(n)}</option>`).join("")}</select><div id="pv"></div>
-<div class="row" style="margin-top:12px"><button class="b g" onclick="exp()">Exportar JSON</button><button class="b g" onclick="document.getElementById('imp').click()">Importar</button><input id="imp" type="file" hidden onchange="imp(this.files[0])"></div>`:"<p>Ainda sem registos. Regista séries no separador Treinar.</p>";if(names.length)drawP()}
-function drawP(){const n=$("#pn").value;const rows=Object.keys(S.logs).sort().filter(k=>S.logs[k][n]&&S.logs[k][n].length).map(k=>{const s=S.logs[k][n];const vol=s.reduce((a,x)=>a+(+x.reps||0)*(+x.load||0),0);const top=Math.max(...s.map(x=>+x.load||0));return{d:k.split("|")[0],s,vol,top}});
-$("#pv").innerHTML=rows.reverse().map(r=>`<div class="card"><b>${r.d}</b> <small>carga máx ${r.top}kg · volume ${r.vol}kg</small><br>${r.s.map(x=>x.reps+"×"+x.load+"kg").join(" · ")}</div>`).join("")}
-function exp(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="treino.json";a.click()}
-function imp(f){f.text().then(t=>{S=JSON.parse(t);save();render()})}
-render();
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
-</script></body></html>
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0f172a">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <title>Hipertrofia Tracker</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>💪 Gym Tracker by Narciso</header>
+  <nav aria-label="Separadores">
+    <button data-tab="treinar" class="on" aria-current="page">Treinar</button>
+    <button data-tab="plano">Plano</button>
+    <button data-tab="prog">Progresso</button>
+  </nav>
+  <main id="app"></main>
+  <script src="app.js" defer></script>
+</body>
+</html>
